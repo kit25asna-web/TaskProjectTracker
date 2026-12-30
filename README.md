@@ -6,7 +6,7 @@ Console-based application designed to help users manage and organize their tasks
 
 designed to help users manage and organize their tasks efficiently
 
-\## How to run it
+\# How to run it
 
 Open the solution in Visual Studio, restore the required packages, set the main project as the startup project, build the solution, and press Ctrl + F5 to run the application.
 
