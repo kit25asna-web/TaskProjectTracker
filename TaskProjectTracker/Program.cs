@@ -23,8 +23,9 @@ namespace TaskProjectTracker
 			while (running)
 			{
 				ShowMenu();
-				int choice = InputValidator.ReadMenuChoice(1, 11);
+				int choice = InputValidator.ReadMenuChoice(1, 13);
 				Console.WriteLine();
+
 
 				switch (choice)
 				{
@@ -37,20 +38,32 @@ namespace TaskProjectTracker
 					case 7: HandleUpcoming(taskService, report); break;
 					case 8: report.GenerateFullReport(taskService.GetAllTasks()); break;
 					case 9: HandleViewLogs(); break;
+
 					case 10:
 						((TaskService)taskService).Save();
 						Console.WriteLine("Data saved successfully.");
 						break;
+
 					case 11:
 						((TaskService)taskService).Save();
 						Logger.Instance.Log("Application exited.");
 						running = false;
 						Console.WriteLine("Goodbye!");
 						break;
+
+					case 12:
+						HandleEditTask(taskService);
+						break;
+
+					case 13:
+						HandleDeleteTask(taskService);
+						break;
 				}
-				Console.WriteLine();
+
 			}
-		}
+			Console.WriteLine();
+			}
+		
 
 		static void ShowMenu()
 		{
@@ -67,6 +80,68 @@ namespace TaskProjectTracker
 			Console.WriteLine("10. Save Data");
 			Console.WriteLine("11. Exit");
 			Console.WriteLine("============================================");
+		}
+		static void HandleEditTask(ITaskService service)
+		{
+			Console.WriteLine("--- EDIT TASK ---");
+
+			string id = InputValidator.ReadNonEmptyString("Enter task ID: ");
+			var task = service.GetTaskById(id);
+
+			if (task == null)
+			{
+				Console.WriteLine("Task not found.");
+				return;
+			}
+
+			Console.WriteLine($"Current task: {task}");
+
+			string title = InputValidator.ReadNonEmptyString("New title: ");
+			string description = InputValidator.ReadNonEmptyString("New description: ");
+			DateTime dueDate = InputValidator.ReadDate("New due date");
+			Priority priority = InputValidator.ReadPriority();
+			string assignee = InputValidator.ReadNonEmptyString("New assignee: ");
+
+			var updatedTask = new TaskItem(
+				task.Id, title, description, dueDate, priority, assignee);
+
+			updatedTask.Status = task.Status;
+
+			if (service.UpdateTask(updatedTask))
+				Console.WriteLine("Task updated successfully.");
+			else
+				Console.WriteLine("Failed to update task.");
+		}
+		static void HandleDeleteTask(ITaskService service)
+		{
+			Console.WriteLine("--- DELETE TASK ---");
+
+			string id = InputValidator.ReadNonEmptyString("Enter task ID: ");
+
+			var task = service.GetTaskById(id);
+
+			if (task == null)
+			{
+				Console.WriteLine("Task not found.");
+				return;
+			}
+
+			Console.WriteLine($"Selected task: {task}");
+			Console.Write("Are you sure? (Y/N): ");
+
+			string confirmation = Console.ReadLine();
+
+			if (confirmation?.Trim().ToUpper() == "Y")
+			{
+				if (service.DeleteTask(id))
+					Console.WriteLine("Task deleted successfully.");
+				else
+					Console.WriteLine("Failed to delete task.");
+			}
+			else
+			{
+				Console.WriteLine("Deletion cancelled.");
+			}
 		}
 
 		static void HandleAddTask(ITaskService service)

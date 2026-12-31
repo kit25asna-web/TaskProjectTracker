@@ -64,6 +64,46 @@ namespace TaskProjectTracker.Services
 			_storage.SaveTasks(_tasks);
 			return true;
 		}
+		public bool UpdateTask(TaskItem updatedTask)
+		{
+			if (updatedTask == null || string.IsNullOrWhiteSpace(updatedTask.Id))
+				return false;
+
+			TaskItem existingTask = GetTaskById(updatedTask.Id);
+
+			if (existingTask == null)
+				return false;
+
+			if (string.IsNullOrWhiteSpace(updatedTask.Title))
+				return false;
+
+			existingTask.Title = updatedTask.Title;
+			existingTask.Description = updatedTask.Description;
+			existingTask.DueDate = updatedTask.DueDate;
+			existingTask.Priority = updatedTask.Priority;
+			existingTask.Assignee = updatedTask.Assignee;
+
+			_storage.SaveTasks(_tasks);
+
+			Console.WriteLine($"Task '{updatedTask.Id}' updated successfully.");
+			return true;
+		}
+		public bool DeleteTask(string id)
+		{
+			if (string.IsNullOrWhiteSpace(id))
+				return false;
+
+			TaskItem task = GetTaskById(id);
+
+			if (task == null)
+				return false;
+
+			_tasks.Remove(task);
+			_storage.SaveTasks(_tasks);
+
+			Console.WriteLine($"Task '{id}' deleted successfully.");
+			return true;
+		}
 
 		public string GenerateNewId()
 		{
