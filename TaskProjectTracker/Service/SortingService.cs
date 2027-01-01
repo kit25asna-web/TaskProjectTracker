@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿
+using System.Collections.Generic;
 using TaskProjectTracker.Models;
 
 namespace TaskProjectTracker.Services
@@ -7,7 +8,10 @@ namespace TaskProjectTracker.Services
 	{
 		public List<TaskItem> SortByPriority(List<TaskItem> tasks)
 		{
-			var list = new List<TaskItem>(tasks);
+			var list = tasks == null
+				? new List<TaskItem>()
+				: new List<TaskItem>(tasks);
+
 			int n = list.Count;
 
 			for (int i = 0; i < n - 1; i++)
@@ -22,12 +26,16 @@ namespace TaskProjectTracker.Services
 					}
 				}
 			}
+
 			return list;
 		}
 
 		public List<TaskItem> SortByDueDate(List<TaskItem> tasks)
 		{
-			var list = new List<TaskItem>(tasks);
+			var list = tasks == null
+				? new List<TaskItem>()
+				: new List<TaskItem>(tasks);
+
 			int n = list.Count;
 
 			for (int i = 0; i < n - 1; i++)
@@ -42,6 +50,7 @@ namespace TaskProjectTracker.Services
 					}
 				}
 			}
+
 			return list;
 		}
 	}

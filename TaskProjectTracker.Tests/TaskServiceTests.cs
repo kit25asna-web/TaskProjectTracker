@@ -110,5 +110,84 @@ namespace TaskProjectTracker.Tests
 									DateTime.Today.AddDays(3), Priority.Medium, "X");
 			Assert.True(task.IsUpcoming());
 		}
+		[Fact]
+		public void UpdateTask_WithValidDetails_UpdatesSuccessfully()
+		{
+			var storage = new FakeStorage();
+			var service = new TaskService(storage);
+
+			var task = new TaskItem(
+				"T001", "Old Title", "Old Description",
+				DateTime.Today, Priority.Low, "Alex");
+
+			service.AddTask(task);
+
+			var updatedTask = new TaskItem(
+				"T001", "New Title", "New Description",
+				DateTime.Today.AddDays(5), Priority.High, "Sneha");
+
+			bool result = service.UpdateTask(updatedTask);
+
+			Assert.True(result);
+			Assert.Equal("New Title", service.GetTaskById("T001").Title);
+			Assert.Equal(Priority.High, service.GetTaskById("T001").Priority);
+		}
+		[Fact]
+		public void DeleteTask_WithExistingId_DeletesSuccessfully()
+		{
+			var storage = new FakeStorage();
+			var service = new TaskService(storage);
+
+			var task = new TaskItem(
+				"T001", "Test Task", "Description",
+				DateTime.Today, Priority.High, "Alex");
+
+			service.AddTask(task);
+
+			bool result = service.DeleteTask("T001");
+
+			Assert.True(result);
+			Assert.Null(service.GetTaskById("T001"));
+		}
+		[Fact]
+		public void SearchService_FindsByDescription_CaseInsensitive()
+		{
+			var tasks = new List<TaskItem>
+	{
+		new TaskItem(
+			"T001", "Website", "Creating a portfolio website",
+			DateTime.Today, Priority.High, "Alex")
+	};
+
+			var search = new SearchService();
+
+			var results = search.SearchTasks(tasks, "PORTFOLIO");
+
+			Assert.Single(results);
+			Assert.Equal("T001", results[0].Id);
+		}
+		[Fact]
+		public void SortService_SortsByDueDate_EarliestFirst()
+		{
+			var tasks = new List<TaskItem>
+	{
+		new TaskItem("T001", "Later", "d",
+			DateTime.Today.AddDays(10), Priority.Low, "A"),
+
+		new TaskItem("T002", "Earlier", "d",
+			DateTime.Today.AddDays(2), Priority.High, "B"),
+
+		new TaskItem("T003", "Middle", "d",
+			DateTime.Today.AddDays(5), Priority.Medium, "C")
+	};
+
+			var sorter = new SortingService();
+
+			var sorted = sorter.SortByDueDate(tasks);
+
+			Assert.Equal("T002", sorted[0].Id);
+			Assert.Equal("T003", sorted[1].Id);
+			Assert.Equal("T001", sorted[2].Id);
+		}
 	}
 }
